@@ -1,6 +1,6 @@
 import { getLocale } from "next-intl/server";
 
-import { Event, EventDetail, Locale } from "@/lib/prisma";
+import { Event, EventDetail, Locale } from "@/lib/content/types";
 import { formatDateRange } from "@/utils/date";
 
 interface TimelineItemProps {

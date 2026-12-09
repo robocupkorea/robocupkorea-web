@@ -4,10 +4,10 @@ import { CalendarIcon, MapPinIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
 
-import EventStatus from "@/components/EventStatus";
+import { LiveEventStatus } from "@/components/LiveDate";
 import { Link } from "@/i18n/navigation";
-import { Event, EventDetail } from "@/lib/prisma";
-import { formatDateRange, getEventStatus } from "@/utils/date";
+import { Event, EventDetail } from "@/lib/content/types";
+import { formatDateRange } from "@/utils/date";
 
 interface EventCardProps {
   eventDetail: EventDetail;
@@ -16,12 +16,11 @@ interface EventCardProps {
 
 export default function EventCard({ eventDetail, event }: EventCardProps) {
   const locale = useLocale();
-  const fallbackPosterUrl =
-    "https://media.robocupkorea.org/images/events/fallback.jpg";
+  const fallbackPosterUrl = "/images/events/fallback.webp";
 
   return (
     <article className="group relative h-full w-full cursor-pointer border bg-white hover:bg-gray-100">
-      <Link href={`/events/${eventDetail.cmsPageId}`} className="block h-full">
+      <Link href={`/events/${eventDetail.slug}`} className="block h-full">
         <div className="relative aspect-[842/1191] w-full overflow-hidden">
           <Image
             src={eventDetail.posterImageUrl ?? fallbackPosterUrl}
@@ -37,15 +36,13 @@ export default function EventCard({ eventDetail, event }: EventCardProps) {
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1">
               <h3
-                id={`event-${eventDetail.cmsPageId}-title`}
+                id={`event-${eventDetail.slug}-title`}
                 className="line-clamp-2 text-lg font-semibold text-gray-900"
               >
                 {eventDetail.title}
               </h3>
             </div>
-            <EventStatus
-              status={getEventStatus(event.dateStart, event.dateEnd)}
-            />
+            <LiveEventStatus start={event.dateStart} end={event.dateEnd} />
           </div>
 
           <div className="flex flex-col gap-1 text-sm text-gray-700">

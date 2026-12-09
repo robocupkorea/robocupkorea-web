@@ -1,4 +1,4 @@
-import { Locale } from "@/lib/prisma";
+import { Locale } from "@/lib/content/types";
 import { formatDateRange, formatKoreanDateRange } from "@/utils/date";
 
 type ImportantDateItem = {

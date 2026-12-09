@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RoboCup Korea Web
 
-## Getting Started
+대회·리그·공지·교육기관 콘텐츠를 GitHub의 Markdown으로 관리한다. Next.js가 빌드 시 HTML을 생성하고 Cloudflare Pages는 `out/` 파일을 제공한다. 운영 사이트에 DB, Notion, Google Drive API, middleware, 서버 함수가 필요하지 않다.
 
-First, run the development server:
+- 편집 원본: [content/](content/README.md)
+- 사이트 이미지: `public/images/`
+- 기존 공개 첨부파일: `public/content-attachments/`
+- Google Forms와 Drive 규정 파일은 기존 외부 링크로 연결한다.
 
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run content:check
+npm run test:content
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+개발 모드에서 한국어는 `/ko`, 영어는 `/en`에서 렌더링한다. 배포용 빌드는 한국어를 루트로 옮겨 기존 주소와 `/en`을 유지한다. 기존 주소를 포함한 로컬 확인은 `out/`을 확장자 없는 URL을 지원하는 정적 서버로 열어 진행한다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Cloudflare Pages의 빌드 명령은 `npm run build`, 출력 디렉터리는 `out`이다. Vercel 설정은 `vercel.json`에 있다. 콘텐츠는 GitHub에서 변경 후 재빌드·배포되면 반영된다. 선택 사항인 브라우저 분석은 `NEXT_PUBLIC_POSTHOG_KEY`가 설정된 경우에만 초기화한다.

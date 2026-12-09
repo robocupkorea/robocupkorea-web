@@ -1,6 +1,6 @@
 import { GraduationCapIcon, MapPinIcon } from "@phosphor-icons/react/dist/ssr";
 
-import { LearningCenter } from "@/lib/prisma";
+import { LearningCenter } from "@/lib/content/types";
 
 export default function LearningCenterItem({
   learningCenter,

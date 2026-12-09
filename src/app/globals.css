@@ -77,3 +77,26 @@ body {
   background: #ccc;
   border-radius: 10px;
 }
+
+/* Editorial Markdown: static HTML with lightweight Notion-style blocks. */
+.markdown-content { overflow-wrap: anywhere; word-break: keep-all; }
+.markdown-content img { height: auto; max-width: 100%; margin-inline: auto; }
+.markdown-content table { display: block; overflow-x: auto; }
+.markdown-content th, .markdown-content td { min-width: 100px; padding: .75rem; border: 1px solid #e5e7eb; }
+.markdown-content .markdown-callout { position: relative; margin-block: 1.5rem; padding: 1rem 1.25rem; border-radius: .25rem; background: #f3f4f6; }
+.markdown-content .markdown-callout > :first-child { margin-top: 0; }
+.markdown-content .markdown-callout > :last-child { margin-bottom: 0; }
+.markdown-content .callout-icon { float: left; margin-right: .75rem; }
+.markdown-content .markdown-columns { display: flex; gap: 1.5rem; align-items: flex-start; }
+.markdown-content .markdown-column { flex: 1; min-width: 0; }
+.markdown-content [data-color="red"], .markdown-content [data-color="red_background"] { color: #b42318; }
+.markdown-content [data-color="blue"], .markdown-content [data-color="blue_background"] { color: #175cd3; }
+.markdown-content [data-color="green"], .markdown-content [data-color="green_background"] { color: #067647; }
+.markdown-content [data-color="orange"], .markdown-content [data-color="orange_background"] { color: #b54708; }
+.markdown-content [data-color="purple"] { color: #6941c6; }
+.markdown-content [data-color="pink"] { color: #c11574; }
+.markdown-content [data-color="gray"] { color: #667085; }
+.markdown-content [data-color="brown"] { color: #795548; }
+.markdown-content [data-color="yellow"] { color: #854d0e; }
+.markdown-content input[type="checkbox"] { margin-right: .5rem; }
+@media (max-width: 640px) { .markdown-content .markdown-columns { flex-direction: column; } .markdown-content .markdown-column { width: 100%; } }

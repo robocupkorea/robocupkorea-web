@@ -10,16 +10,19 @@ import { useLocale, useMessages } from "next-intl";
 
 import rckaLogo from "@/assets/images/rcka-logo.png";
 import robocupLogo from "@/assets/images/robocup-logo.png";
+import { isRecent, useCurrentTime } from "@/components/LiveDate";
 import LocaleSelector from "@/components/LocaleSelector";
 import MobileMenu from "@/components/MobileMenu";
 import { Link, usePathname } from "@/i18n/navigation";
 import { MenuItem } from "@/types/menu-item";
 
 interface HeaderProps {
-  hasNewNotice: boolean;
+  latestNoticeDate: string | null;
 }
 
-export default function Header({ hasNewNotice }: HeaderProps) {
+export default function Header({ latestNoticeDate }: HeaderProps) {
+  const now = useCurrentTime();
+  const hasNewNotice = isRecent(latestNoticeDate, now);
   const locale = useLocale();
   const messages = useMessages();
 

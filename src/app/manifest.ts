@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getMessages } from "next-intl/server";
 
-export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const messages = await getMessages();
+import messages from "@/messages/ko/meta.json";
+
+export default function manifest(): MetadataRoute.Manifest {
   const meta = messages.meta;
 
   return {

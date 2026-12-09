@@ -1,17 +1,22 @@
 import {
-  DotOutlineIcon,
   FileIcon,
   MegaphoneIcon,
   TicketIcon,
 } from "@phosphor-icons/react/dist/ssr";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, setRequestLocale } from "next-intl/server";
 
+import { NewNoticeDot } from "@/components/LiveDate";
 import PageContainer from "@/components/PageContainer";
 import { Link } from "@/i18n/navigation";
-import { getNotices } from "@/lib/notion/notices";
+import { getNotices } from "@/lib/content/site";
 import { formatISODate } from "@/utils/date";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { notices } = await getMessages();
 
   return {
@@ -20,14 +25,15 @@ export async function generateMetadata() {
   };
 }
 
-export default async function NoticesPage() {
+export default async function NoticesPage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { notices } = await getMessages();
   const locale = await getLocale();
   const noticesData = await getNotices(locale);
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const tenDaysInMs = 10 * 24 * 60 * 60 * 1000;
 
   return (
     <PageContainer>
@@ -69,22 +75,12 @@ export default async function NoticesPage() {
                 </tr>
               ) : (
                 noticesData?.map((notice, index) => {
-                  const noticeDate = new Date(notice.date);
-                  noticeDate.setHours(0, 0, 0, 0);
-                  const daysDiff = today.getTime() - noticeDate.getTime();
-                  const isWithinTenDays =
-                    daysDiff >= 0 && daysDiff <= tenDaysInMs;
-
                   return (
                     <tr key={notice.id} className="border-b hover:bg-gray-100">
                       <td className="relative min-w-16 p-4 text-sm tabular-nums text-gray-500">
                         <span className="relative">
                           {noticesData.length - index}
-                          {isWithinTenDays ? (
-                            <span className="absolute -right-[20px] -top-[12px] text-red-600">
-                              <DotOutlineIcon size={28} weight="fill" />
-                            </span>
-                          ) : null}
+                          <NewNoticeDot date={notice.date} />
                         </span>
                       </td>
                       <td className="flex-1 p-4">

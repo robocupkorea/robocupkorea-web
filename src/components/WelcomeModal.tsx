@@ -7,11 +7,10 @@ import { useEffect, useState } from "react";
 
 import pyeongchangLogo2 from "@/assets/images/pyeongchang-culture-and-tourism.jpg";
 import { Link, usePathname } from "@/i18n/navigation";
-import { Event, EventDetail } from "@/lib/prisma";
+import type { Event, EventDetail } from "@/lib/content/types";
 
 const WELCOME_MODAL_KEY = "welcome-modal-dismissed";
-const FALLBACK_IMAGE_URL =
-  "https://media.robocupkorea.org/images/events/fallback.jpg";
+const FALLBACK_IMAGE_URL = "/images/events/fallback.webp";
 
 interface WelcomeModalProps {
   mainEventDetail: (EventDetail & { event: Event }) | null;
@@ -123,7 +122,7 @@ export default function WelcomeModal({ mainEventDetail }: WelcomeModalProps) {
                 ? locale === "ko"
                   ? "/notices/3fcb858854e081afae3cda886d75fce9"
                   : "/notices/3fcb858854e08196958bcb6c283c7f87"
-                : `/events/${mainEventDetail.cmsPageId}`
+                : `/events/${mainEventDetail.slug}`
             }
             prefetch
             onClick={closeModal}

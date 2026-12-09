@@ -1,12 +1,17 @@
 import Image from "next/image";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, setRequestLocale } from "next-intl/server";
 
 import sponsorBanner from "@/assets/images/sponsor-banner.jpg";
 import PageContainer from "@/components/PageContainer";
 import SponsorContactButton from "@/components/SponsorContactButton";
 import SponsorStatementButton from "@/components/SponsorStatementButton";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { sponsors } = await getMessages();
 
   return {
@@ -15,7 +20,12 @@ export async function generateMetadata() {
   };
 }
 
-export default async function SponsorsPage() {
+export default async function SponsorsPage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const locale = await getLocale();
   const { sponsors } = await getMessages();
 

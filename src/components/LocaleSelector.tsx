@@ -1,8 +1,7 @@
 "use client";
 
 import { GlobeIcon } from "@phosphor-icons/react";
-
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
 
 export default function LocaleSelector() {
   return (
@@ -18,7 +17,6 @@ export default function LocaleSelector() {
         <li>
           <Link
             href="/"
-            locale="ko"
             className="block w-full border-l border-transparent px-3 py-2 text-left text-sm font-medium hover:border-gray-900 hover:bg-gray-50"
           >
             한국어
@@ -27,8 +25,7 @@ export default function LocaleSelector() {
 
         <li>
           <Link
-            href="/"
-            locale="en"
+            href="/en"
             className="block w-full border-l border-transparent px-3 py-2 text-left text-sm font-medium hover:border-gray-900 hover:bg-gray-50"
           >
             English

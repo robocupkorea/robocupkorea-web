@@ -3,26 +3,31 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "content:check": "node scripts/check-content.mjs",
     "dev": "next dev",
-    "build": "npx prisma generate && next build",
-    "db:deploy": "npx prisma migrate deploy",
-    "start": "next start",
+    "build": "npm run content:check && next build && node scripts/prepare-static-export.mjs",
     "lint": "next lint --dir .",
-    "lint:fix": "next lint --dir . --fix"
+    "lint:fix": "next lint --dir . --fix",
+    "test:content": "node --test scripts/markdown.test.mjs",
+    "test:routes": "node scripts/smoke-site.mjs"
   },
   "dependencies": {
-    "@notionhq/client": "^3.1.3",
     "@phosphor-icons/react": "^2.1.10",
-    "@prisma/client": "^6.18.0",
     "@sentry/nextjs": "^10.47.0",
     "hls.js": "^1.6.5",
     "next": "14.2.29",
     "next-intl": "^4.1.0",
-    "notion-client": "^7.7.3",
     "posthog-js": "^1.255.1",
     "react": "^18",
     "react-dom": "^18",
-    "react-notion-x": "^7.8.3"
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
@@ -40,7 +45,6 @@
     "postcss": "^8",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.12",
-    "prisma": "^6.18.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
   }

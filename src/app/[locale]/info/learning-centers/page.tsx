@@ -1,11 +1,17 @@
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, setRequestLocale } from "next-intl/server";
 
 import LearningCenterItem from "@/components/LearningCenterItem";
 import PageContainer from "@/components/PageContainer";
-import prisma, { LearningCenter } from "@/lib/prisma";
+import { getLearningCenters } from "@/lib/content/site";
+import type { LearningCenter } from "@/lib/content/types";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   return {
     title: "인증 교육기관 | 한국로보컵협회",
     description:
@@ -13,7 +19,12 @@ export async function generateMetadata() {
   };
 }
 
-export default async function LearningCentersPage() {
+export default async function LearningCentersPage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const locale = await getLocale();
 
   // 한국어만 허용하는 페이지
@@ -21,9 +32,7 @@ export default async function LearningCentersPage() {
     notFound();
   }
 
-  const learningCenters = await prisma.learningCenter.findMany({
-    orderBy: [{ alias: "asc" }],
-  });
+  const learningCenters = getLearningCenters();
 
   return (
     <PageContainer>

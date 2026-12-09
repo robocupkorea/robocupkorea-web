@@ -1,12 +1,18 @@
 import { ArrowDownIcon, DotOutlineIcon } from "@phosphor-icons/react/dist/ssr";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, setRequestLocale } from "next-intl/server";
 
 import PageContainer from "@/components/PageContainer";
 import ScrollableLeagueSection from "@/components/ScrollableLeagueSection";
 import { Link } from "@/i18n/navigation";
-import prisma, { Locale } from "@/lib/prisma";
+import { getLeagues } from "@/lib/content/site";
+import { Locale } from "@/lib/content/types";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { leagues } = await getMessages();
 
   return {
@@ -15,20 +21,17 @@ export async function generateMetadata() {
   };
 }
 
-export default async function LeaguesPage() {
+export default async function LeaguesPage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const locale = (await getLocale()) === "ko" ? Locale.ko : Locale.en;
   const { leagues } = await getMessages();
 
   // 리그별로 그룹화
-  const leaguesData = await prisma.league.findMany({
-    orderBy: { id: "asc" },
-    include: {
-      divisions: {
-        where: { locale: locale },
-        orderBy: { id: "asc" },
-      },
-    },
-  });
+  const leaguesData = getLeagues(locale);
 
   return (
     <PageContainer>

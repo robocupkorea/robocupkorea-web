@@ -1,10 +1,16 @@
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, setRequestLocale } from "next-intl/server";
 
 import EventCard from "@/components/EventCard";
 import PageContainer from "@/components/PageContainer";
-import prisma, { Locale } from "@/lib/prisma";
+import { getEventDetails } from "@/lib/content/site";
+import { Locale } from "@/lib/content/types";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { events } = await getMessages();
 
   return {
@@ -13,15 +19,18 @@ export async function generateMetadata() {
   };
 }
 
-export default async function EventPage() {
+export default async function EventPage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const locale = (await getLocale()) === "ko" ? Locale.ko : Locale.en;
   const { events } = await getMessages();
 
-  const eventDetails = await prisma.eventDetail.findMany({
-    where: { showInEvents: true, locale: locale },
-    include: { event: true },
-    orderBy: { event: { dateStart: "desc" } },
-  });
+  const eventDetails = getEventDetails(locale).filter(
+    (detail) => detail.showInEvents,
+  );
 
   return (
     <PageContainer>

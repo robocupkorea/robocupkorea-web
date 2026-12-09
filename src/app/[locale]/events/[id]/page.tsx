@@ -1,36 +1,46 @@
 import { notFound } from "next/navigation";
-import { getMessages } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
-import NotionViewer from "@/components/NotionViewer";
+import MarkdownContent from "@/components/MarkdownContent";
 import PageContainer from "@/components/PageContainer";
-import { getPageBlocks } from "@/lib/notion/notion-to-page";
+import { detailIds, findDetail, primaryPath } from "@/lib/content/site";
 
-export async function generateMetadata() {
-  const { events } = await getMessages();
-
-  return {
-    title: events.meta.title,
-    description: events.meta.description,
-  };
-}
-
-export default async function EventPage({
+export const dynamicParams = false;
+export function generateStaticParams({
   params,
 }: {
-  params: { id: string };
+  params: { locale: string };
 }) {
-  const { id } = params;
-
-  const blocks = await getPageBlocks(id);
-
-  if (!blocks) {
-    notFound();
-  }
-
+  return detailIds("event-detail", params.locale).map((id) => ({ id }));
+}
+export function generateMetadata({
+  params,
+}: {
+  params: { locale: string; id: string };
+}) {
+  setRequestLocale(params.locale);
+  const entry = findDetail("event-detail", params.id, params.locale);
+  return entry
+    ? {
+        title: entry.metadata.title,
+        alternates: {
+          canonical: `https://robocupkorea.org${primaryPath(entry)}`,
+        },
+      }
+    : {};
+}
+export default async function DetailPage({
+  params,
+}: {
+  params: { locale: string; id: string };
+}) {
+  setRequestLocale(params.locale);
+  const entry = findDetail("event-detail", params.id, params.locale);
+  if (!entry) notFound();
   return (
     <PageContainer>
       <section className="container mx-auto max-w-7xl px-4 py-4 md:px-8 xl:px-20">
-        <NotionViewer blocks={blocks} />
+        <MarkdownContent entry={entry} />
       </section>
     </PageContainer>
   );

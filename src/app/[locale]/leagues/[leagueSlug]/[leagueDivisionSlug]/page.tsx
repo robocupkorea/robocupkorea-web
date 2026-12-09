@@ -1,55 +1,57 @@
 import { notFound } from "next/navigation";
-import { getLocale, getMessages } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
-import NotionViewer from "@/components/NotionViewer";
+import MarkdownContent from "@/components/MarkdownContent";
 import PageContainer from "@/components/PageContainer";
-import { getPageBlocks } from "@/lib/notion/notion-to-page";
-import prisma, { Locale } from "@/lib/prisma";
+import { entriesOf, primaryPath } from "@/lib/content/site";
 
-export async function generateMetadata() {
-  const { leagues } = await getMessages();
-
-  return {
-    title: leagues.meta.title,
-    description: leagues.meta.description,
-  };
+type Params = {
+  locale: string;
+  leagueSlug: string;
+  leagueDivisionSlug: string;
+};
+export const dynamicParams = false;
+export function generateStaticParams({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  return entriesOf("league-division", params.locale).map((e) => ({
+    leagueSlug: e.metadata.league,
+    leagueDivisionSlug: e.metadata.slug,
+  }));
 }
-
+function find(params: Params) {
+  return entriesOf("league-division", params.locale).find(
+    (e) =>
+      e.metadata.league === params.leagueSlug &&
+      e.metadata.slug === params.leagueDivisionSlug,
+  );
+}
+export function generateMetadata({ params }: { params: Params }) {
+  setRequestLocale(params.locale);
+  const entry = find(params);
+  return entry
+    ? {
+        title: entry.metadata.title,
+        alternates: {
+          canonical: `https://robocupkorea.org${primaryPath(entry)}`,
+        },
+      }
+    : {};
+}
 export default async function LeagueDivisionPage({
   params,
 }: {
-  params: { leagueSlug: string; leagueDivisionSlug: string };
+  params: Params;
 }) {
-  const locale = (await getLocale()) === "ko" ? Locale.ko : Locale.en;
-  const { leagueSlug, leagueDivisionSlug } = params;
-
-  const leagueDivision = await prisma.leagueDivision.findFirst({
-    where: {
-      slug: leagueDivisionSlug, // 하위 리그 slug 일치
-      locale: locale, // 언어 일치
-      league: {
-        slug: leagueSlug, // 상위 리그 slug 일치
-      },
-    },
-    select: {
-      cmsPageId: true, // page id만 있으면 된다
-    },
-  });
-
-  if (!leagueDivision || !leagueDivision.cmsPageId) {
-    notFound();
-  }
-
-  const blocks = await getPageBlocks(leagueDivision.cmsPageId);
-
-  if (!blocks) {
-    notFound();
-  }
-
+  setRequestLocale(params.locale);
+  const entry = find(params);
+  if (!entry) notFound();
   return (
     <PageContainer>
       <section className="container mx-auto max-w-7xl px-4 py-4 md:px-8 xl:px-20">
-        <NotionViewer blocks={blocks} />
+        <MarkdownContent entry={entry} />
       </section>
     </PageContainer>
   );

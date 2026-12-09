@@ -1,9 +1,14 @@
 import Image from "next/image";
-import { getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 
 import PageContainer from "@/components/PageContainer";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { about } = await getMessages();
 
   return {
@@ -12,7 +17,12 @@ export async function generateMetadata() {
   };
 }
 
-export default async function About() {
+export default async function About({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { about } = await getMessages();
 
   return (
@@ -45,7 +55,7 @@ export default async function About() {
             <div className="flex flex-col items-center">
               <div className="relative h-64 w-64 flex-shrink-0 overflow-hidden rounded-full border-4 border-gray-200">
                 <Image
-                  src="https://media.robocupkorea.org/images/organization/chairperson/portrait.png"
+                  src="/images/organization/chairperson/portrait.webp"
                   alt="Portrait"
                   fill
                   sizes="256px"

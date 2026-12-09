@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 
 import "@/app/globals.css";
 import { PostHogProvider } from "@/app/providers";
@@ -11,8 +11,13 @@ import Header from "@/components/Header";
 import ScrollToTop from "@/components/ScrollToTop";
 import WelcomeModal from "@/components/WelcomeModal";
 import { routing } from "@/i18n/routing";
-import { hasNewNoticePage } from "@/lib/notion/notices";
-import prisma from "@/lib/prisma";
+import { getEventDetails, getNotices } from "@/lib/content/site";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export async function generateMetadata({
   params,
@@ -25,10 +30,12 @@ export async function generateMetadata({
     notFound();
   }
 
+  setRequestLocale(locale);
   const messages = await getMessages();
   const meta = messages.meta;
 
   return {
+    metadataBase: new URL("https://robocupkorea.org"),
     title: meta.title,
     description: meta.description,
     keywords: meta.keywords,
@@ -46,7 +53,7 @@ export async function generateMetadata({
       alternateLocale: locale === "ko" ? "en" : "ko",
       images: [
         {
-          url: "https://media.robocupkorea.org/images/meta/og-image.jpg",
+          url: "/images/meta/og-image.jpg",
           width: 1200,
           height: 630,
           alt: meta.ogTitle,
@@ -57,7 +64,7 @@ export async function generateMetadata({
       card: meta.twitterCard,
       title: meta.twitterTitle,
       description: meta.twitterDescription,
-      images: ["https://media.robocupkorea.org/images/meta/og-image.jpg"],
+      images: ["/images/meta/og-image.jpg"],
     },
   };
 }
@@ -125,14 +132,11 @@ export default async function RootLayout({
     notFound();
   }
 
+  setRequestLocale(locale);
   const messages = await getMessages();
-  const hasNewNotice = await hasNewNoticePage(locale);
-
-  const mainEventDetail = await prisma.eventDetail.findFirst({
-    where: { locale: locale, showInMain: true },
-    include: { event: true },
-    orderBy: { event: { dateStart: "desc" } }, // 최근 대회 중 첫번째
-  });
+  const latestNoticeDate = getNotices(locale)[0]?.date ?? null;
+  const mainEventDetail =
+    getEventDetails(locale).find((detail) => detail.showInMain) ?? null;
 
   return (
     <html lang={locale}>
@@ -143,7 +147,7 @@ export default async function RootLayout({
           <NextIntlClientProvider messages={messages}>
             <WelcomeModal mainEventDetail={mainEventDetail} />
             <ScrollToTop />
-            <Header hasNewNotice={hasNewNotice} />
+            <Header latestNoticeDate={latestNoticeDate} />
             <main className="grow">{children}</main>
             <Footer />
           </NextIntlClientProvider>

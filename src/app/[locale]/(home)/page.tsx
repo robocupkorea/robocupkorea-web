@@ -3,7 +3,6 @@ import {
   BuildingOfficeIcon,
   CalendarIcon,
   CaretDownIcon,
-  DotOutlineIcon,
   FileIcon,
   GraduationCapIcon,
   MapPinIcon,
@@ -13,7 +12,7 @@ import {
   UsersIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, setRequestLocale } from "next-intl/server";
 
 import kbKookminBankLogo from "@/assets/images/kb-kookmin-bank-logo.png";
 import pcbwayLogo from "@/assets/images/pcbway-logo.png";
@@ -24,72 +23,32 @@ import trophyIcon from "@/assets/svg/trophy-streamline-icon.svg";
 import EventCard from "@/components/EventCard";
 import ImportantDates from "@/components/ImportantDates";
 import LeagueCard from "@/components/LeagueCard";
+import { NewNoticeDot } from "@/components/LiveDate";
 import PageContainer from "@/components/PageContainer";
 import TimelineItem from "@/components/TimelineItem";
 import VideoPlayer from "@/components/VideoPlayer";
 import { Link } from "@/i18n/navigation";
-import { getNotices } from "@/lib/notion/notices";
-import prisma, { Locale } from "@/lib/prisma";
+import {
+  getEventDetails,
+  getEvents,
+  getLeagueDivisions,
+  getNotices,
+} from "@/lib/content/site";
+import { Locale } from "@/lib/content/types";
 import { formatHomeMainEventDateRange, formatISODate } from "@/utils/date";
 
-async function withDatabaseFallback<T>(
-  query: Promise<T>,
-  fallback: T,
-  label: string,
-): Promise<T> {
-  try {
-    return await query;
-  } catch (error) {
-    console.error(`Error fetching home ${label}:`, error);
-    return fallback;
-  }
-}
-
-export default async function Home() {
+export default async function Home({ params }: { params: { locale: string } }) {
+  setRequestLocale(params.locale);
   const locale = (await getLocale()) === "ko" ? Locale.ko : Locale.en;
-
   const { home } = await getMessages();
-
-  const [mainEvent, leagueDivisions, events, eventDetails] = await Promise.all([
-    withDatabaseFallback(
-      prisma.eventDetail.findFirst({
-        where: { showInMain: true, locale: locale },
-        include: { event: true },
-      }),
-      null,
-      "main event",
-    ),
-    withDatabaseFallback(
-      prisma.leagueDivision.findMany({
-        where: { locale: locale }, // 잘못된 locale은 url path에서 error로 처리됨
-        include: { league: true },
-        take: 3,
-      }),
-      [],
-      "league divisions",
-    ),
-    withDatabaseFallback(
-      prisma.event.findMany({
-        include: { details: { where: { locale: locale } } },
-        orderBy: { dateStart: "desc" },
-        take: 4,
-      }),
-      [],
-      "events",
-    ),
-    withDatabaseFallback(
-      prisma.eventDetail.findMany({
-        where: { showInEvents: true, locale },
-        include: { event: true },
-        orderBy: { event: { dateStart: "desc" } },
-        take: 6,
-      }),
-      [],
-      "event details",
-    ),
-  ]);
-
-  const noticesData = (await getNotices(locale)).slice(0, 4);
+  const allDetails = getEventDetails(locale);
+  const mainEvent = allDetails.find((detail) => detail.showInMain) ?? null;
+  const leagueDivisions = getLeagueDivisions(locale).slice(0, 3);
+  const events = getEvents(locale).slice(0, 4);
+  const eventDetails = allDetails
+    .filter((detail) => detail.showInEvents)
+    .slice(0, 6);
+  const noticesData = getNotices(locale).slice(0, 4);
 
   const importantDate = mainEvent?.event.registrationStart
     ? {
@@ -100,18 +59,14 @@ export default async function Home() {
       }
     : null;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const tenDaysInMs = 10 * 24 * 60 * 60 * 1000;
-
   return (
     <PageContainer>
       {/* 메인 이벤트 및 랜딩 비디오 */}
       <section className="relative h-[calc(100svh-64px)] max-h-[1000px] w-full bg-black md:h-[calc(100svh-80px)]">
         <VideoPlayer
           src="https://media.robocupkorea.org/videos/landing/intro.m3u8"
-          previewSrc="https://media.robocupkorea.org/images/landing/preview.png"
-          fallbackSrc="https://media.robocupkorea.org/images/landing/fallback.png"
+          previewSrc="/images/landing/preview.webp"
+          fallbackSrc="/images/landing/fallback.webp"
           autoPlay
           className="pointer-events-none h-full w-full object-cover"
           controls={false}
@@ -167,9 +122,7 @@ export default async function Home() {
             )}
             {mainEvent && (
               <Link
-                href={
-                  mainEvent.cmsPageId ? `/events/${mainEvent.cmsPageId}` : "#"
-                }
+                href={mainEvent.slug ? `/events/${mainEvent.slug}` : "#"}
                 prefetch
                 className="mt-4 flex h-12 w-full items-center justify-center gap-1.5 border border-gray-500 bg-white px-8 font-medium text-black hover:bg-gray-100 sm:w-fit"
               >
@@ -455,12 +408,6 @@ export default async function Home() {
                 </tr>
               ) : (
                 noticesData.map((notice) => {
-                  const noticeDate = new Date(notice.date);
-                  noticeDate.setHours(0, 0, 0, 0);
-                  const daysDiff = today.getTime() - noticeDate.getTime();
-                  const isWithinTenDays =
-                    daysDiff >= 0 && daysDiff <= tenDaysInMs;
-
                   return (
                     <tr key={notice.id} className="border-b hover:bg-gray-100">
                       <td className="p-4">
@@ -482,11 +429,10 @@ export default async function Home() {
                             </span>
                           ) : null}
                           <span className="truncate">{notice.title}</span>
-                          {isWithinTenDays ? (
-                            <span className="ml-1 shrink-0 text-red-600">
-                              <DotOutlineIcon size={28} weight="fill" />
-                            </span>
-                          ) : null}
+                          <NewNoticeDot
+                            date={notice.date}
+                            className="ml-1 shrink-0 text-red-600"
+                          />
                         </Link>
                       </td>
                       <td className="min-w-24 p-4 text-right text-sm tabular-nums tracking-tight text-gray-700">

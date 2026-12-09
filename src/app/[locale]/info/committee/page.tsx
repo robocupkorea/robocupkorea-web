@@ -1,11 +1,16 @@
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, setRequestLocale } from "next-intl/server";
 
 import CommitteeMemberCard from "@/components/CommitteeMemberCard";
 import EmailCopyBox from "@/components/EmailCopyBox";
 import PageContainer from "@/components/PageContainer";
 import { committeeMemberData } from "@/data/committee-member-data";
 
-export async function generateMetadata() {
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const { committee } = await getMessages();
 
   return {
@@ -14,7 +19,12 @@ export async function generateMetadata() {
   };
 }
 
-export default async function CommitteePage() {
+export default async function CommitteePage({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  setRequestLocale(params.locale);
   const locale = await getLocale();
 
   const { committee } = await getMessages();
