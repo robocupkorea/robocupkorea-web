@@ -10,7 +10,8 @@
     "lint:fix": "next lint --dir . --fix",
     "test:content": "node --test scripts/markdown.test.mjs",
     "test:routes": "node scripts/smoke-site.mjs",
-    "media:optimize": "node scripts/optimize-image.mjs"
+    "media:optimize": "node scripts/optimize-image.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

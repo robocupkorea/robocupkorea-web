@@ -28,3 +28,12 @@ npm run media:optimize -- "/Users/jiuuoo/Desktop/Cloudflare R2/robocupkorea-medi
 ```
 
 이 명령은 원본을 읽고 `public/images/landing/fallback.webp`를 생성한다. Markdown은 `/images/landing/fallback.webp`를 참조한다. 생성된 WebP는 정적 파일로 제공한다. 홈 배경 영상만 기존 R2 HLS 스트림을 사용한다. SNS 공유용 JPG는 호환성을 위해 별도로 보관한다.
+
+## Cloudflare Pages에서 Drive 콘텐츠 발행
+
+1. 기존 `content/` 구조를 Drive의 웹사이트 콘텐츠 전용 폴더로 올린다. 파일은 Google Docs로 변환하지 않고 `.md`를 유지한다.
+2. Google Cloud에서 Drive API를 켜고 전용 서비스 계정을 만든다. 해당 계정 이메일에 콘텐츠 폴더만 **뷰어**로 공유한다.
+3. Pages Git 프로젝트에 `DRIVE_CONTENT_FOLDER_ID`, `DRIVE_SERVICE_ACCOUNT_JSON`을 빌드 환경 변수로 등록한다. JSON 키는 저장소에 올리지 않는다.
+4. 빌드 명령은 `npm run build:pages`, 출력 디렉터리는 `out`으로 지정한다. 발행 시 새 빌드를 실행한다.
+
+Drive 콘텐츠는 빌드 동안 임시 디렉터리에 다운로드된다. 다운로드나 콘텐츠 검증이 실패하면 빌드를 중단한다. 로컬 `npm run build`는 Git의 기존 Markdown으로 확인할 수 있다.

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { parseDocument } from "yaml";
 
-export const CONTENT_ROOT = path.join(process.cwd(), "content");
+export const CONTENT_ROOT = path.resolve(process.env.CONTENT_ROOT || "content");
 
 /** Read editorial Markdown only. Archives, DBs and network APIs are never read. */
 export function loadContent(root = CONTENT_ROOT) {
